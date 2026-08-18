@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kiểm tra điều kiện Prime — The Isle Evrima</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-border: #30363d;
+    --text: #e6edf3;
+    --text-dim: #8b949e;
+    --green: #3fb950;
+    --amber: #d29922;
+    --red: #f85149;
+    --accent: #58a6ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(ellipse at top, #14181f 0%, var(--bg) 60%);
+    color: var(--text);
+    padding: 24px 16px 60px;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 20px; }
+  header h1 {
+    font-size: 1.6rem;
+    margin: 0 0 6px;
+    letter-spacing: 0.3px;
+  }
+  header p { color: var(--text-dim); margin: 0; font-size: 0.92rem; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+
+  .size-toggle {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 4px;
+  }
+  .size-toggle button {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--panel-border);
+    background: #0d1117;
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .size-toggle button.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(88, 166, 255, 0.08);
+    font-weight: 600;
+  }
+
+  .status-panel {
+    text-align: center;
+    padding: 22px 16px;
+  }
+  .status-count {
+    font-size: 2.6rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .status-sub { color: var(--text-dim); font-size: 0.88rem; margin-bottom: 14px; }
+  .progress-track {
+    height: 10px;
+    background: #0d1117;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--panel-border);
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.3s ease, background 0.3s ease;
+  }
+  .status-badge {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+  }
+
+  .objectives { display: flex; flex-direction: column; gap: 10px; }
+  .obj {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    background: #0d1117;
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .obj:hover { border-color: #444c56; }
+  .obj.checked { border-color: var(--green); background: rgba(63, 185, 80, 0.08); }
+  .obj input { display: none; }
+  .obj .box {
+    flex-shrink: 0;
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    border: 2px solid var(--panel-border);
+    margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s ease;
+  }
+  .obj.checked .box { background: var(--green); border-color: var(--green); }
+  .obj .box svg { width: 14px; height: 14px; opacity: 0; transition: opacity 0.15s ease; }
+  .obj.checked .box svg { opacity: 1; }
+  .obj .label { font-size: 0.95rem; line-height: 1.4; }
+  .obj .label .note { display: block; color: var(--text-dim); font-size: 0.8rem; margin-top: 2px; }
+
+  .verify {
+    border-left: 3px solid var(--accent);
+  }
+  .verify h3 { margin: 0 0 8px; font-size: 1rem; color: var(--accent); }
+  .verify p { margin: 0 0 8px; font-size: 0.9rem; line-height: 1.55; color: var(--text); }
+  .verify p:last-child { margin-bottom: 0; }
+
+  footer { text-align: center; color: var(--text-dim); font-size: 0.78rem; margin-top: 24px; line-height: 1.6; }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  .reset-btn {
+    display: block;
+    margin: 4px auto 0;
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+  .reset-btn:hover { color: var(--text); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🦖 Kiểm tra điều kiện Prime — The Isle Evrima</h1>
+    <p>Tự đánh dấu những điều kiện khủng long của bạn đã đạt được trước khi chạm mốc 75% tăng trưởng.</p>
+  </header>
+
+  <div class="card">
+    <div class="size-toggle">
+      <button id="btn-normal" class="active" onclick="setSize('normal')">Loài thường (cần 5/8)</button>
+      <button id="btn-small" onclick="setSize('small')">Loài nhỏ (cần 4/8)</button>
+    </div>
+  </div>
+
+  <div class="card status-panel">
+    <div class="status-count" id="countText">0 / 8</div>
+    <div class="status-sub" id="subText">Đánh dấu các điều kiện bên dưới</div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%; background:var(--red);"></div></div>
+    <div class="status-badge" id="statusBadge" style="background:rgba(248,81,73,0.15); color:var(--red);">CHƯA ĐỦ ĐIỀU KIỆN</div>
+    <button class="reset-btn" onclick="resetAll()">Đặt lại tất cả</button>
+  </div>
+
+  <div class="card">
+    <div class="objectives" id="objectiveList"></div>
+  </div>
+
+  <div class="card verify">
+    <h3>Cách xác nhận chính xác trong game</h3>
+    <p>Bản game gốc <b>không hiển thị</b> trực tiếp bạn đã đạt bao nhiêu điều kiện — danh sách trên là tổng hợp từ cộng đồng để bạn tự theo dõi. Cách kiểm tra chắc chắn nhất vẫn là:</p>
+    <p>Khi khủng long đạt <b>75% growth</b> (ô mutation thứ 3 mở khóa), thử bấm vào <b>ô mutation thứ 4</b>. Nếu bấm được → bạn đã đạt <b>Prime</b>. Nếu vẫn khóa → bạn bị <b>Frail</b> (đã lỡ Prime ở đời sống này).</p>
+  </div>
+
+  <footer>
+    Dữ liệu điều kiện tổng hợp từ cộng đồng The Isle (theisle.info, theisle-game.com, xgamingserver.com) — có thể thay đổi theo bản cập nhật game.<br>
+    Chưa tìm thấy công cụ tương tự đã Việt hóa sẵn trên mạng tại thời điểm tạo trang này, nên trang này được soạn riêng bằng tiếng Việt.
+  </footer>
+</div>
+
+<script>
+const OBJECTIVES = [
+  { id: 'sanctuary', label: 'Đã ghé thăm Sanctuary', note: 'Đi vào khu vực Sanctuary khi còn là juvenile' },
+  { id: 'diet', label: 'Đạt "Perfect Diet" ít nhất 1 lần', note: 'Cả 3 thanh dinh dưỡng (β, γ, α) cùng lúc ≥ 1%' },
+  { id: 'infertile', label: 'Không bị "Temporarily Infertile"', note: 'Luôn giữ ít nhất 1 chỉ số dinh dưỡng không về 0' },
+  { id: 'spasms', label: 'Không bị "Muscle Spasms"', note: 'Tránh để phát sinh đột biến này' },
+  { id: 'migration', label: 'Ghé qua 2 khu Migration Zone', note: 'Đi qua đủ 2 vùng di cư khác nhau' },
+  { id: 'patrol', label: 'Ghé qua 4 khu Patrol Zone', note: 'Đi qua đủ 4 vùng tuần tra khác nhau' },
+  { id: 'nest', label: 'Làm tổ và nuôi con lớn', note: 'Nuôi con non do bạn ấp/sinh lớn tới ít nhất 50% growth' },
+  { id: 'hatched', label: 'Sinh ra từ trứng (không spawn admin)', note: 'Bắt đầu vòng đời từ giai đoạn hatchling tự nhiên' },
+];
+
+let requiredCount = 5;
+let memoryState = {};
+let memorySize = 'normal';
+
+function render() {
+  const list = document.getElementById('objectiveList');
+  list.innerHTML = '';
+  OBJECTIVES.forEach(o => {
+    const checked = !!memoryState[o.id];
+    const div = document.createElement('div');
+    div.className = 'obj' + (checked ? ' checked' : '');
+    div.onclick = () => toggle(o.id);
+    div.innerHTML = `
+      <div class="box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </div>
+      <div class="label">${o.label}<span class="note">${o.note}</span></div>
+    `;
+    list.appendChild(div);
+  });
+  updateStatus();
+}
+
+function toggle(id) {
+  memoryState[id] = !memoryState[id];
+  render();
+}
+
+function setSize(size) {
+  memorySize = size;
+  requiredCount = size === 'small' ? 4 : 5;
+  document.getElementById('btn-normal').classList.toggle('active', size === 'normal');
+  document.getElementById('btn-small').classList.toggle('active', size === 'small');
+  updateStatus();
+}
+
+function resetAll() {
+  memoryState = {};
+  render();
+}
+
+function updateStatus() {
+  const count = Object.values(memoryState).filter(Boolean).length;
+  document.getElementById('countText').textContent = `${count} / 8`;
+  document.getElementById('subText').textContent = `Cần ${requiredCount}/8 điều kiện trước khi đạt 75% growth`;
+  const pct = Math.min(100, (count / requiredCount) * 100);
+  const fill = document.getElementById('progressFill');
+  const badge = document.getElementById('statusBadge');
+  fill.style.width = pct + '%';
+  if (count >= requiredCount) {
+    fill.style.background = 'var(--green)';
+    badge.style.background = 'rgba(63,185,80,0.15)';
+    badge.style.color = 'var(--green)';
+    badge.textContent = '✓ ĐANG TRÊN ĐÀ ĐẠT PRIME';
+  } else if (count >= requiredCount - 2) {
+    fill.style.background = 'var(--amber)';
+    badge.style.background = 'rgba(210,153,34,0.15)';
+    badge.style.color = 'var(--amber)';
+    badge.textContent = 'GẦN ĐỦ — CẦN THÊM ' + (requiredCount - count) + ' ĐIỀU KIỆN';
+  } else {
+    fill.style.background = 'var(--red)';
+    badge.style.background = 'rgba(248,81,73,0.15)';
+    badge.style.color = 'var(--red)';
+    badge.textContent = 'CHƯA ĐỦ ĐIỀU KIỆN';
+  }
+}
+
+render();
+</script>
+</body>
+</html>
